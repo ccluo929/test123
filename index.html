@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心理测评</title>
+    <link rel="stylesheet" href="css/iconfont.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="#" class="back-link"><i class="iconfont icon-fanhui"></i> 返回</a>
+            <h1 class="title">心理测评</h1>
+            <div style="width: 80px;"></div> <!-- 占位 -->
+        </div>
+        
+        <div class="test-grid">
+            <div class="test-card">
+                <h2>大五人格测试</h2>
+                <p>评估您的开放性、尽责性、外向性、宜人性等人格特质</p>
+                <button class="start-btn" onclick="startTest('bigfive')">开始测试</button>
+            </div>
+            
+            <div class="test-card">
+                <h2>SCL-90心理健康测试</h2>
+                <p>评估您的心理健康状况，包括抑郁、焦虑等症状</p>
+                <button class="start-btn" onclick="startTest('scl90')">开始测试</button>
+            </div>
+            
+            <div class="test-card">
+                <h2>压力指数评估</h2>
+                <p>评估您当前的压力水平和应对能力</p>
+                <button class="start-btn" onclick="startTest('stress')">开始测试</button>
+            </div>
+            
+            <div class="test-card">
+                <h2>SDS抑郁自评</h2>
+                <p>评估您的抑郁程度和情绪状态</p>
+                <button class="start-btn" onclick="startTest('sds')">开始测试</button>
+            </div>
+        </div>
+        
+        <!-- 测试内容区域 -->
+        <div id="test-content" style="display: none;"></div>
+        
+
+    </div>
+    
+    <script>
+        // 大五人格测试题目
+        const bigFiveQuestions = [
+            {
+                id: 1,
+                text: "我是一个喜欢尝试新事物的人。",
+                dimension: "openness"
+            },
+            {
+                id: 2,
+                text: "我做事总是有条理、有计划。",
+                dimension: "conscientiousness"
+            },
+            {
+                id: 3,
+                text: "我喜欢参加社交活动，与他人交流。",
+                dimension: "extraversion"
+            },
+            {
+                id: 4,
+                text: "我善于理解和关心他人的感受。",
+                dimension: "agreeableness"
+            },
+            {
+                id: 5,
+                text: "我对新观念和新思想持开放态度。",
+                dimension: "openness"
+            },
+            {
+                id: 6,
+                text: "我是一个负责任、可靠的人。",
+                dimension: "conscientiousness"
+            },
+            {
+                id: 7,
+                text: "我在社交场合中感到轻松自在。",
+                dimension: "extraversion"
+            },
+            {
+                id: 8,
+                text: "我倾向于与他人合作而不是竞争。",
+                dimension: "agreeableness"
+            }
+        ];
+        
+        // SCL-90心理健康测试题目
+        const scl90Questions = [
+            {
+                id: 1,
+                text: "头痛",
+                dimension: "somatization"
+            },
+            {
+                id: 2,
+                text: "神经过敏，心中不踏实",
+                dimension: "anxiety"
+            },
+            {
+                id: 3,
+                text: "头脑中有不必要的想法或字句盘旋",
+                dimension: "obsessive-compulsive"
+            },
+            {
+                id: 4,
+                text: "头晕或晕倒",
+                dimension: "somatization"
+            },
+            {
+                id: 5,
+                text: "对异性的兴趣减退",
+                dimension: "interpersonal-sensitivity"
+            },
+            {
+                id: 6,
+                text: "对旁人求全责备",
+                dimension: "interpersonal-sensitivity"
+            },
+            {
+                id: 7,
+                text: "感到别人能控制您的思想",
+                dimension: "paranoid-ideation"
+            },
+            {
+                id: 8,
+                text: "责怪别人制造麻烦",
+                dimension: "hostility"
+            },
+            {
+                id: 9,
+                text: "忘记性大",
+                dimension: "cognitive-dysfunction"
+            },
+            {
+                id: 10,
+                text: "担心自己的衣饰整齐及仪态的端正",
+                dimension: "obsessive-compulsive"
+            }
+        ];
+        
+        // 压力指数评估测试题目
+        const stressQuestions = [
+            {
+                id: 1,
+                text: "我经常感到工作任务过重",
+                dimension: "work-stress"
+            },
+            {
+                id: 2,
+                text: "我容易感到焦虑不安",
+                dimension: "emotional-stress"
+            },
+            {
+                id: 3,
+                text: "我经常感到身体疲惫",
+                dimension: "physical-stress"
+            },
+            {
+                id: 4,
+                text: "我难以集中注意力工作",
+                dimension: "work-stress"
+            },
+            {
+                id: 5,
+                text: "我经常感到烦躁易怒",
+                dimension: "emotional-stress"
+            },
+            {
+                id: 6,
+                text: "我睡眠质量不好",
+                dimension: "physical-stress"
+            },
+            {
+                id: 7,
+                text: "我感到工作压力很大",
+                dimension: "work-stress"
+            },
+            {
+                id: 8,
+                text: "我容易感到紧张",
+                dimension: "emotional-stress"
+            },
+            {
+                id: 9,
+                text: "我经常感到身体不适",
+                dimension: "physical-stress"
+            },
+            {
+                id: 10,
+                text: "我对工作感到力不从心",
+                dimension: "work-stress"
+            }
+        ];
+        
+        // SDS抑郁自评测试题目
+        const sdsQuestions = [
+            {
+                id: 1,
+                text: "我感到情绪沮丧，郁闷",
+                dimension: "emotional-symptoms"
+            },
+            {
+                id: 2,
+                text: "我感到早晨心情最好",
+                dimension: "emotional-symptoms",
+                reverse: true
+            },
+            {
+                id: 3,
+                text: "我要哭或想哭",
+                dimension: "emotional-symptoms"
+            },
+            {
+                id: 4,
+                text: "我夜间睡眠不好",
+                dimension: "physical-symptoms"
+            },
+            {
+                id: 5,
+                text: "我吃饭像平时一样多",
+                dimension: "physical-symptoms",
+                reverse: true
+            },
+            {
+                id: 6,
+                text: "我与异性密切接触时和以往一样感到愉快",
+                dimension: "emotional-symptoms",
+                reverse: true
+            },
+            {
+                id: 7,
+                text: "我发觉我的体重在下降",
+                dimension: "physical-symptoms"
+            },
+            {
+                id: 8,
+                text: "我有便秘的苦恼",
+                dimension: "physical-symptoms"
+            },
+            {
+                id: 9,
+                text: "我心跳比平时快",
+                dimension: "physical-symptoms"
+            },
+            {
+                id: 10,
+                text: "我无缘无故地感到疲乏",
+                dimension: "physical-symptoms"
+            }
+        ];
+        
+        function startTest(testType) {
+            const testContent = document.getElementById('test-content');
+            testContent.style.display = 'block';
+            
+            if (testType === 'bigfive') {
+                renderBigFiveTest();
+            } else if (testType === 'scl90') {
+                renderScl90Test();
+            } else if (testType === 'stress') {
+                renderStressTest();
+            } else if (testType === 'sds') {
+                renderSdsTest();
+            } else {
+                testContent.innerHTML = `<div class="test-content">
+                    <h2>${getTestTitle(testType)}</h2>
+                    <p>测试内容开发中...</p>
+                    <button class="retake-btn" onclick="backToHome()">返回首页</button>
+                </div>`;
+            }
+        }
+        
+        function getTestTitle(testType) {
+            const titles = {
+                'bigfive': '大五人格测试',
+                'scl90': 'SCL-90心理健康测试',
+                'stress': '压力指数评估',
+                'sds': 'SDS抑郁自评'
+            };
+            return titles[testType] || '测试';
+        }
+        
+        function renderBigFiveTest() {
+            const testContent = document.getElementById('test-content');
+            let html = `<div class="test-content">
+                <h2>大五人格测试</h2>
+                <form id="bigfive-form">`;
+            
+            bigFiveQuestions.forEach((question, index) => {
+                html += `<div class="question">
+                    <div class="question-text">${index + 1}. ${question.text}</div>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="q${question.id}" value="1" required>
+                            <span>非常不符合</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q${question.id}" value="2">
+                            <span>不太符合</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q${question.id}" value="3">
+                            <span>中立</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q${question.id}" value="4">
+                            <span>比较符合</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q${question.id}" value="5">
+                            <span>非常符合</span>
+                        </label>
+                    </div>
+                </div>`;
+            });
+            
+            html += `<button type="submit" class="submit-btn">提交测试</button>
+                </form>
+            </div>`;
+            
+            testContent.innerHTML = html;
+            
+            document.getElementById('bigfive-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                calculateBigFiveResult();
+            });
+        }
+        
+        function calculateBigFiveResult() {
+            const form = document.getElementById('bigfive-form');
+            const formData = new FormData(form);
+            const scores = {
+                openness: 0,
+                conscientiousness: 0,
+                extraversion: 0,
+                agreeableness: 0
+            };
+            
+            let totalScore = 0;
+            let totalQuestions = 0;
+            bigFiveQuestions.forEach(question => {
+                const value = parseInt(formData.get(`q${question.id}`));
+                scores[question.dimension] += value;
+                totalScore += value;
+                totalQuestions++;
+            });
+            
+            // 计算每个维度的平均分
+            const avgScores = {};
+            for (const [dimension, score] of Object.entries(scores)) {
+                avgScores[dimension] = score / (totalQuestions / 4); // 每个维度有2个问题
+            }
+            
+            renderBigFiveResult(avgScores, totalScore);
+        }
+        
+        function renderBigFiveResult(scores, totalScore) {
+            const testContent = document.getElementById('test-content');
+            const dimensionNames = {
+                openness: '开放性 (Openness)',
+                conscientiousness: '尽责性 (Conscientiousness)',
+                extraversion: '外向性 (Extraversion)',
+                agreeableness: '宜人性 (Agreeableness)'
+            };
+            
+            const advice = getMentalHealthAdvice(totalScore);
+            
+            let html = `<div class="result-content">
+                <h2>大五人格测试结果</h2>`;
+            
+            for (const [dimension, score] of Object.entries(scores)) {
+                const percentage = (score / 5) * 100;
+                html += `<div class="result-item">
+                    <h3>${dimensionNames[dimension]}</h3>
+                    <p>得分: ${score.toFixed(1)}/5</p>
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: ${percentage}%"></div>
+                    </div>
+                </div>`;
+            }
+            
+            html += `<div class="result-item">
+                <h3>心理健康建议</h3>
+                <p>${advice}</p>
+            </div>
+            <button class="retake-btn" onclick="backToHome()">返回首页</button>
+            </div>`;
+            
+            testContent.innerHTML = html;
+        }
+        
+        function renderScl90Test() {
+            const testContent = document.getElementById('test-content');
+            let html = `<div class="test-content">
+                <h2>SCL-90心理健康测试</h2>
+                <form id="scl90-form">`;
+            
+            scl90Questions.forEach((question, index) => {
+                html += `<div class="question">
+                    <div class="question-text">${index + 1}. ${question.text}</div>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="q${question.id}" value="1" required>
+                            <span>没有</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q${question.id}" value="2">
+                            <span>轻度</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q${question.id}" value="3">
+                            <span>中度</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q${question.id}" value="4">
+                            <span>重度</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q${question.id}" value="5">
+                            <span>极重度</span>
+                        </label>
+                    </div>
+                </div>`;
+            });
+            
+            html += `<button type="submit" class="submit-btn">提交测试</button>
+                </form>
+            </div>`;
+            
+            testContent.innerHTML = html;
+            
+            document.getElementById('scl90-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                calculateScl90Result();
+            });
+        }
+        
+        function calculateScl90Result() {
+            const form = document.getElementById('scl90-form');
+            const formData = new FormData(form);
+            const scores = {
+                somatization: 0,
+                anxiety: 0,
+                'obsessive-compulsive': 0,
+                'interpersonal-sensitivity': 0,
+                'paranoid-ideation': 0,
+                hostility: 0,
+                'cognitive-dysfunction': 0
+            };
+            
+            let totalScore = 0;
+            scl90Questions.forEach(question => {
+                const value = parseInt(formData.get(`q${question.id}`));
+                scores[question.dimension] += value;
+                totalScore += value;
+            });
+            
+            // 计算每个维度的平均分
+            const avgScores = {};
+            for (const [dimension, score] of Object.entries(scores)) {
+                // 计算每个维度的题目数量
+                const dimensionCount = scl90Questions.filter(q => q.dimension === dimension).length;
+                avgScores[dimension] = dimensionCount > 0 ? score / dimensionCount : 0;
+            }
+            
+            renderScl90Result(avgScores, totalScore);
+        }
+        
+        function renderScl90Result(scores, totalScore) {
+            const testContent = document.getElementById('test-content');
+            const dimensionNames = {
+                somatization: '躯体化',
+                anxiety: '焦虑',
+                'obsessive-compulsive': '强迫症状',
+                'interpersonal-sensitivity': '人际关系敏感',
+                'paranoid-ideation': '偏执',
+                'hostility': '敌对',
+                'cognitive-dysfunction': '认知功能障碍'
+            };
+            
+            let html = `<div class="result-content">
+                <h2>SCL-90心理健康测试结果</h2>
+                <div class="result-item">
+                    <h3>总得分</h3>
+                    <p>得分: ${totalScore}/${scl90Questions.length * 5}</p>
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: ${(totalScore / (scl90Questions.length * 5)) * 100}%"></div>
+                    </div>
+                </div>`;
+            
+            for (const [dimension, score] of Object.entries(scores)) {
+                if (score > 0) {
+                    const percentage = (score / 5) * 100;
+                    html += `<div class="result-item">
+                        <h3>${dimensionNames[dimension]}</h3>
+                        <p>得分: ${score.toFixed(1)}/5</p>
+                        <div class="score-bar">
+                            <div class="score-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>`;
+                }
+            }
+            
+            const advice = getMentalHealthAdvice(totalScore);
+            
+            html += `<div class="result-item">
+                <h3>心理健康建议</h3>
+                <p>${advice}</p>
+            </div>
+            <button class="retake-btn" onclick="backToHome()">返回首页</button>
+            </div>`;
+            
+            testContent.innerHTML = html;
+        }
+        
+        function renderStressTest() {
+            const testContent = document.getElementById('test-content');
+            let html = `<div class="test-content">
+                <h2>压力指数评估</h2>
+                <form id="stress-form">`;
+            
+            stressQuestions.forEach((question, index) => {
+                html += `<div class="question">
+                    <div class="question-text">${index + 1}. ${question.text}</div>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="q${question.id}" value="1" required>
+                            <span>1分 - 完全不符合</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q${question.id}" value="2">
+                            <span>2分 - 不太符合</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q${question.id}" value="3">
+                            <span>3分 - 有点符合</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q${question.id}" value="4">
+                            <span>4分 - 比较符合</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q${question.id}" value="5">
+                            <span>5分 - 非常符合</span>
+                        </label>
+                    </div>
+                </div>`;
+            });
+            
+            html += `<button type="submit" class="submit-btn">提交测试</button>
+                </form>
+            </div>`;
+            
+            testContent.innerHTML = html;
+            
+            document.getElementById('stress-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                calculateStressResult();
+            });
+        }
+        
+        function calculateStressResult() {
+            const form = document.getElementById('stress-form');
+            const formData = new FormData(form);
+            const scores = {
+                'work-stress': 0,
+                'emotional-stress': 0,
+                'physical-stress': 0
+            };
+            
+            let totalScore = 0;
+            stressQuestions.forEach(question => {
+                const value = parseInt(formData.get(`q${question.id}`));
+                scores[question.dimension] += value;
+                totalScore += value;
+            });
+            
+            // 计算每个维度的平均分
+            const avgScores = {};
+            for (const [dimension, score] of Object.entries(scores)) {
+                // 计算每个维度的题目数量
+                const dimensionCount = stressQuestions.filter(q => q.dimension === dimension).length;
+                avgScores[dimension] = dimensionCount > 0 ? score / dimensionCount : 0;
+            }
+            
+            renderStressResult(avgScores, totalScore);
+        }
+        
+        function renderStressResult(scores, totalScore) {
+            const testContent = document.getElementById('test-content');
+            const dimensionNames = {
+                'work-stress': '工作压力',
+                'emotional-stress': '情绪压力',
+                'physical-stress': '身体压力'
+            };
+            
+            // 计算压力等级
+            let stressLevel = '';
+            let stressMessage = '';
+            if (totalScore <= 15) {
+                stressLevel = '低压力';
+                stressMessage = '您的压力水平较低，状态良好。继续保持积极的生活方式和工作态度。';
+            } else if (totalScore <= 30) {
+                stressLevel = '中等压力';
+                stressMessage = '您面临中等程度的压力，需要适当调整工作和生活节奏，学习一些压力管理技巧。';
+            } else {
+                stressLevel = '高压力';
+                stressMessage = '您的压力水平较高，建议寻求专业帮助，学习有效的压力管理方法，必要时考虑调整工作或生活方式。';
+            }
+            
+            const advice = getMentalHealthAdvice(totalScore);
+            
+            let html = `<div class="result-content">
+                <h2>压力指数评估结果</h2>
+                <div class="result-item">
+                    <h3>总得分</h3>
+                    <p>得分: ${totalScore}/${stressQuestions.length * 5}</p>
+                    <p><strong>压力等级: ${stressLevel}</strong></p>
+                    <p>${stressMessage}</p>
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: ${(totalScore / (stressQuestions.length * 5)) * 100}%"></div>
+                    </div>
+                </div>`;
+            
+            for (const [dimension, score] of Object.entries(scores)) {
+                if (score > 0) {
+                    const percentage = (score / 5) * 100;
+                    html += `<div class="result-item">
+                        <h3>${dimensionNames[dimension]}</h3>
+                        <p>得分: ${score.toFixed(1)}/5</p>
+                        <div class="score-bar">
+                            <div class="score-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>`;
+                }
+            }
+            
+            html += `<div class="result-item">
+                <h3>心理健康建议</h3>
+                <p>${advice}</p>
+            </div>
+            <button class="retake-btn" onclick="backToHome()">返回首页</button>
+            </div>`;
+            
+            testContent.innerHTML = html;
+        }
+        
+        function renderSdsTest() {
+            const testContent = document.getElementById('test-content');
+            let html = `<div class="test-content">
+                <h2>SDS抑郁自评</h2>
+                <form id="sds-form">`;
+            
+            sdsQuestions.forEach((question, index) => {
+                html += `<div class="question">
+                    <div class="question-text">${index + 1}. ${question.text}</div>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="q${question.id}" value="1" required>
+                            <span>1分 - 完全不符合</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q${question.id}" value="2">
+                            <span>2分 - 不太符合</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q${question.id}" value="3">
+                            <span>3分 - 有点符合</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q${question.id}" value="4">
+                            <span>4分 - 比较符合</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="q${question.id}" value="5">
+                            <span>5分 - 非常符合</span>
+                        </label>
+                    </div>
+                </div>`;
+            });
+            
+            html += `<button type="submit" class="submit-btn">提交测试</button>
+                </form>
+            </div>`;
+            
+            testContent.innerHTML = html;
+            
+            document.getElementById('sds-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                calculateSdsResult();
+            });
+        }
+        
+        function calculateSdsResult() {
+            const form = document.getElementById('sds-form');
+            const formData = new FormData(form);
+            const scores = {
+                'emotional-symptoms': 0,
+                'physical-symptoms': 0
+            };
+            
+            let totalScore = 0;
+            sdsQuestions.forEach(question => {
+                let value = parseInt(formData.get(`q${question.id}`));
+                // 处理反向计分题目
+                if (question.reverse) {
+                    value = 6 - value; // 反向计分：1→5, 2→4, 3→3, 4→2, 5→1
+                }
+                scores[question.dimension] += value;
+                totalScore += value;
+            });
+            
+            // 计算每个维度的平均分
+            const avgScores = {};
+            for (const [dimension, score] of Object.entries(scores)) {
+                // 计算每个维度的题目数量
+                const dimensionCount = sdsQuestions.filter(q => q.dimension === dimension).length;
+                avgScores[dimension] = dimensionCount > 0 ? score / dimensionCount : 0;
+            }
+            
+            renderSdsResult(avgScores, totalScore);
+        }
+        
+        function renderSdsResult(scores, totalScore) {
+            const testContent = document.getElementById('test-content');
+            const dimensionNames = {
+                'emotional-symptoms': '情绪症状',
+                'physical-symptoms': '躯体症状'
+            };
+            
+            // 计算抑郁等级
+            let depressionLevel = '';
+            let depressionMessage = '';
+            if (totalScore <= 25) {
+                depressionLevel = '正常范围';
+                depressionMessage = '您的情绪状态正常，没有抑郁症状。继续保持积极的生活态度。';
+            } else if (totalScore <= 35) {
+                depressionLevel = '轻度抑郁';
+                depressionMessage = '您可能有轻度抑郁症状，建议关注情绪变化，适当调整生活节奏，寻求社会支持。';
+            } else if (totalScore <= 45) {
+                depressionLevel = '中度抑郁';
+                depressionMessage = '您可能有中度抑郁症状，建议寻求专业心理咨询师的帮助。';
+            } else {
+                depressionLevel = '重度抑郁';
+                depressionMessage = '您可能有重度抑郁症状，建议立即寻求专业心理医生或精神科医生的帮助。';
+            }
+            
+            const advice = getMentalHealthAdvice(totalScore);
+            
+            let html = `<div class="result-content">
+                <h2>SDS抑郁自评结果</h2>
+                <div class="result-item">
+                    <h3>总得分</h3>
+                    <p>得分: ${totalScore}/${sdsQuestions.length * 5}</p>
+                    <p><strong>抑郁等级: ${depressionLevel}</strong></p>
+                    <p>${depressionMessage}</p>
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: ${(totalScore / (sdsQuestions.length * 5)) * 100}%"></div>
+                    </div>
+                </div>`;
+            
+            for (const [dimension, score] of Object.entries(scores)) {
+                if (score > 0) {
+                    const percentage = (score / 5) * 100;
+                    html += `<div class="result-item">
+                        <h3>${dimensionNames[dimension]}</h3>
+                        <p>得分: ${score.toFixed(1)}/5</p>
+                        <div class="score-bar">
+                            <div class="score-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>`;
+                }
+            }
+            
+            html += `<div class="result-item">
+                <h3>心理健康建议</h3>
+                <p>${advice}</p>
+            </div>
+            <div class="result-item">
+                <p><strong>重要提醒：</strong>本测试仅供筛查参考，不能替代专业医学诊断。如果测试结果显示中重度抑郁，请及时寻求专业心理医生或精神科医生的帮助。</p>
+            </div>
+            <button class="retake-btn" onclick="backToHome()">返回首页</button>
+            </div>`;
+            
+            testContent.innerHTML = html;
+        }
+        
+        function getMentalHealthAdvice(score) {
+            if (score < 20) {
+                return '心理健康继续保持';
+            } else if (score < 40) {
+                return '多出去走走放松心情可以让世界更加多彩';
+            } else {
+                return '心理健康状况不佳，有时间可以去咨询心理医生';
+            }
+        }
+        
+        function backToHome() {
+            const testContent = document.getElementById('test-content');
+            testContent.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
